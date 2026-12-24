@@ -1,69 +1,79 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowUpRight, Moon, Music2, Pause, Play, Sun, Volume2, VolumeX } from 'lucide-react'
+import { ArrowDownRight, ArrowLeft, Moon, Music2, Pause, Play, Sun } from 'lucide-react'
 
-const pageVariants = {
-  initial: (direction) => ({ opacity: 0, scale: direction > 0 ? .9 : 1.08, x: direction > 0 ? 90 : -90, filter: 'blur(14px)', rotate: direction > 0 ? 1.5 : -1.5 }),
-  animate: { opacity: 1, scale: 1, x: 0, filter: 'blur(0px)', rotate: 0, transition: { duration: .85, ease: [0.22, 1, .36, 1] } },
-  exit: (direction) => ({ opacity: 0, scale: direction > 0 ? 1.1 : .9, x: direction > 0 ? -70 : 70, filter: 'blur(12px)', rotate: direction > 0 ? -1.5 : 1.5, transition: { duration: .48, ease: [.7, 0, .84, 0] } }),
+const variants = {
+  enter: (direction) => ({ opacity: 0, scale: direction > 0 ? .94 : 1.035, x: direction > 0 ? 44 : -44, filter: 'blur(8px)' }),
+  center: { opacity: 1, scale: 1, x: 0, filter: 'blur(0px)', transition: { duration: .78, ease: [0.22, 1, .36, 1] } },
+  exit: (direction) => ({ opacity: 0, scale: direction > 0 ? 1.035 : .94, x: direction > 0 ? -34 : 34, filter: 'blur(7px)', transition: { duration: .42, ease: [0.7, 0, .84, 0] } }),
 }
 
 export default function App() {
-  const [page, setPage] = useState(0)
+  const [scene, setScene] = useState(0)
   const [direction, setDirection] = useState(1)
-  const [theme, setTheme] = useState('dark')
+  const [theme, setTheme] = useState('light')
   const [musicOn, setMusicOn] = useState(false)
   const audioRef = useRef(null)
+  const touchStart = useRef(null)
 
-  const navigate = (next) => {
+  const go = (next) => {
     const target = Math.max(0, Math.min(1, next))
-    if (target === page) return
-    setDirection(target > page ? 1 : -1)
-    setPage(target)
+    if (target === scene) return
+    setDirection(target > scene ? 1 : -1)
+    setScene(target)
   }
 
   const toggleMusic = async () => {
-    if (!audioRef.current) return
-    if (musicOn) audioRef.current.pause()
-    else { try { await audioRef.current.play() } catch { setMusicOn(false) } }
+    const audio = audioRef.current
+    if (!audio) return
+    if (musicOn) audio.pause()
+    else { try { await audio.play() } catch { setMusicOn(false) } }
   }
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') { event.preventDefault(); navigate(1) }
-      if (event.key === 'ArrowLeft' || event.key === 'PageUp' || event.key === 'Escape') { event.preventDefault(); navigate(0) }
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); go(1) }
+      if (['ArrowLeft', 'PageUp', 'Escape'].includes(event.key)) { event.preventDefault(); go(0) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [page])
+  }, [scene])
 
   return (
-    <main className={`world theme-${theme}`}>
+    <main className={`site theme-${theme}`} onTouchStart={(e) => { touchStart.current = e.touches[0].clientX }} onTouchEnd={(e) => {
+      if (touchStart.current == null) return
+      const delta = e.changedTouches[0].clientX - touchStart.current
+      if (Math.abs(delta) > 65) go(delta < 0 ? 1 : 0)
+      touchStart.current = null
+    }}>
       <audio ref={audioRef} src="./music/our-song.mp3" loop onPlay={() => setMusicOn(true)} onPause={() => setMusicOn(false)} />
-      <div className="grain" />
-      <div className="glow glow-a" /><div className="glow glow-b" />
-      <header className="topbar">
-        <div className="wordmark">little<span>archive</span><i>✳</i></div>
-        <div className="top-controls">
-          <button className="round-control" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Сменить тему" title="Сменить тему">{theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}</button>
-          <button className={`music-control ${musicOn ? 'active' : ''}`} onClick={toggleMusic}><span className="music-icon">{musicOn ? <Pause size={13}/> : <Play size={13}/>}</span><span>{musicOn ? 'ПАУЗА' : 'МУЗЫКА'}</span><i className="equalizer"><b/><b/><b/></i></button>
+      <div className="paper-grain" aria-hidden="true" />
+      <header className="toolbar">
+        <a className="signature" href="#home" onClick={(e) => { e.preventDefault(); go(0) }}>наша история<span>✳</span></a>
+        <div className="settings">
+          <button className="setting-button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label="Переключить тему" title="Сменить тему">
+            {theme === 'light' ? <Moon size={16}/> : <Sun size={16}/>}
+          </button>
+          <button className={`music-button ${musicOn ? 'is-playing' : ''}`} onClick={toggleMusic} aria-label={musicOn ? 'Остановить музыку' : 'Включить музыку'}>
+            {musicOn ? <Pause size={14}/> : <Play size={14}/>}<span>МУЗЫКА</span><i><b/><b/><b/></i>
+          </button>
         </div>
       </header>
 
-      <div className="stage">
+      <div className="scene-viewport">
         <AnimatePresence mode="wait" custom={direction}>
-          <motion.section key={page} className={`page page-${page + 1}`} custom={direction} variants={pageVariants} initial="initial" animate="animate" exit="exit">
-            {page === 0 ? <Welcome onNext={() => navigate(1)} /> : <Blank onBack={() => navigate(0)} />}
+          <motion.section key={scene} className={`scene scene-${scene + 1}`} custom={direction} variants={variants} initial="enter" animate="center" exit="exit">
+            {scene === 0 ? <Welcome onNext={() => go(1)} /> : <QuietScene onBack={() => go(0)} />}
           </motion.section>
         </AnimatePresence>
       </div>
 
-      <footer className="bottom-bar">
-        <div className="page-count"><span>0{page + 1}</span><i />02</div>
-        <div className="bottom-caption">{page === 0 ? 'ОДНА МАЛЕНЬКАЯ ИСТОРИЯ' : 'ПРОСТРАНСТВО ДЛЯ ПРОДОЛЖЕНИЯ'}</div>
-        {page === 0
-          ? <button className="next-button" onClick={() => navigate(1)}><span>ОТКРЫТЬ</span><ArrowUpRight size={17}/></button>
-          : <button className="back-button" onClick={() => navigate(0)}><ArrowLeft size={16}/><span>НАЗАД</span></button>}
+      <footer className="navigation">
+        <div className="progress"><span>0{scene + 1}</span><i/><span>02</span></div>
+        <span className="footer-note">{scene === 0 ? 'ДЛЯ ДАШИ · 2026' : 'ПРОДОЛЖЕНИЕ СЛЕДУЕТ'}</span>
+        {scene === 0
+          ? <button className="nav-next" onClick={() => go(1)}>ДАЛЬШЕ <ArrowDownRight size={17}/></button>
+          : <button className="nav-back" onClick={() => go(0)}><ArrowLeft size={16}/> НАЗАД</button>}
       </footer>
     </main>
   )
@@ -71,35 +81,35 @@ export default function App() {
 
 function Welcome({ onNext }) {
   return (
-    <div className="welcome">
-      <div className="welcome-copy">
-        <div className="eyebrow"><span>✳</span> ДЛЯ ДАШИ · 2026</div>
+    <div className="welcome" id="home">
+      <div className="welcome-text">
+        <div className="overline"><span/> НЕБОЛЬШАЯ ИСТОРИЯ О НАС</div>
         <h1>Год,<br/><em>который</em><br/>стал нашим.</h1>
-        <div className="welcome-bottom">
-          <p>собрала его по кусочкам<br/>и оставила здесь ♡</p>
-          <button className="open-button" onClick={onNext} aria-label="Открыть следующую страницу"><ArrowUpRight size={22}/></button>
-        </div>
+        <p>Я собрал его по кусочкам<br/>и оставил здесь <span>♡</span></p>
+        <button className="start-button" onClick={onNext}>перелистнуть <ArrowDownRight size={18}/></button>
       </div>
-      <div className="art-wrap">
-        <div className="art-halo" />
-        <div className="art-paper"><img src="./dasha-tree.webp" alt="Рисунок Даши — собака в виде новогодней ёлки" /></div>
-        <span className="art-index">рисунок № 01<br/>наш маленький символ</span>
-        <span className="star-doodle star-one">✳</span><span className="star-doodle star-two">✴</span>
+      <div className="drawing">
+        <div className="drawing-shadow"/>
+        <figure className="drawing-sheet">
+          <img src="./dasha-trees.webp" alt="Два дерева по рисункам Даши, в мягкой графике на бумаге" />
+          <figcaption><span>из Дашиного скетчбука</span><span>01 / 26</span></figcaption>
+        </figure>
+        <span className="pencil-note">оставим это здесь</span>
       </div>
-      <div className="side-note">A YEAR TO KEEP<br/>CLOSE TO HEART</div>
+      <span className="edge-label">A YEAR TO KEEP CLOSE</span>
     </div>
   )
 }
 
-function Blank({ onBack }) {
+function QuietScene({ onBack }) {
   return (
-    <div className="blank-page">
-      <div className="blank-orbit orbit-a" /><div className="blank-orbit orbit-b" />
-      <div className="blank-paper">
-        <div className="blank-paper-head"><span>02 / 02</span><span>THE NEXT PAGE</span></div>
-        <div className="blank-mark">✳</div>
-        <div className="blank-paper-foot"><span>ЗДЕСЬ БУДЕТ ПРОДОЛЖЕНИЕ</span><button onClick={onBack}><ArrowLeft size={14}/> ВЕРНУТЬСЯ</button></div>
+    <div className="quiet-scene">
+      <div className="quiet-paper">
+        <div className="quiet-meta"><span>02 / 02</span><span>ЕЩЁ ОДНА СТРАНИЦА</span></div>
+        <div className="quiet-center"><span className="quiet-flower">✳</span></div>
+        <div className="quiet-bottom"><span>ЗДЕСЬ БУДЕТ ПРОДОЛЖЕНИЕ</span><button onClick={onBack}><ArrowLeft size={14}/> НАЗАД</button></div>
       </div>
+      <span className="quiet-orbit orbit-one"/><span className="quiet-orbit orbit-two"/>
     </div>
   )
 }
