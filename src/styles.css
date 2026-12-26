@@ -58,11 +58,11 @@
 .scene{touch-action:none}
 .scene-content input[type=range]{touch-action:pan-x}
 .scene{will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0)}
-@font-face{font-family:Nauryz Red Keds;src:url('/fonts/user/nauryzredkeds/NauryzRedKeds.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Soledago;src:url('/fonts/user/soledago/Soledago.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Advaken Sans;src:url('/fonts/user/advaken-sans/Advaken_Sans.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Midflite C;src:url('/fonts/user/midflite-c/Midflite-C.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:A24;src:url('/fonts/user/a24/A24-Regular.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Nauryz Red Keds;src:url('/fonts/display/nauryzredkeds/NauryzRedKeds.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Soledago;src:url('/fonts/display/soledago/Soledago.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Advaken Sans;src:url('/fonts/display/advaken-sans/Advaken_Sans.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Midflite C;src:url('/fonts/display/midflite-c/Midflite-C.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:A24;src:url('/fonts/display/a24/A24-Regular.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap}
 .scene--cover h1{font-family:'Nauryz Red Keds',Georgia,serif;font-weight:400;letter-spacing:0}
 .scene--intro h1,.scene--stories h1{font-family:Soledago,Georgia,serif;font-weight:400;letter-spacing:-.03em}
 .scene--start h1,.scene--letter h1{font-family:'Midflite C',Georgia,serif;font-weight:400;letter-spacing:-.025em}
