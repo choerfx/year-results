@@ -28,7 +28,7 @@ const galleries = [
   { folder: 'december', files: [...Array.from({ length: 25 }, (_, i) => 'photo_' + (i + 1) + '_2026-12-31_01-50-05.jpg'), 'video_2026-12-31_01-50-05.mp4'] }
 ];
 
-export default function MonthGallery({ month }) {
+export default function MonthGallery({ month, onVideoPlayingChange }) {
   const gallery = galleries[month];
   const photos = gallery?.files ?? [];
   const photoUrl = file => assetPath('photos/' + gallery.folder + '/' + file);
@@ -75,6 +75,6 @@ export default function MonthGallery({ month }) {
       {photos.map((file, index) => <span key={file} className={active === index ? 'is-active' : ''}/>)}
     </div>
     {viewerIndex !== null && <PhotoViewer photos={photos.map(file => photoUrl(file))}
-      initialIndex={viewerIndex} onClose={closeViewer}/>}
+      initialIndex={viewerIndex} onClose={closeViewer} onVideoPlayingChange={onVideoPlayingChange}/>}
   </section>;
 }

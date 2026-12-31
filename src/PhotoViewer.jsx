@@ -5,7 +5,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-export default function PhotoViewer({ photos, initialIndex, onClose }) {
+export default function PhotoViewer({ photos, initialIndex, onClose, onVideoPlayingChange }) {
   const [index, setIndex] = useState(initialIndex);
   const [zoom, setZoom] = useState(1);
   const isVideo = photos[index].endsWith('.mp4');
@@ -48,6 +48,11 @@ export default function PhotoViewer({ photos, initialIndex, onClose }) {
   function changePhoto(step) {
     setIndex(current => clamp(current + step, 0, photos.length - 1));
   }
+
+  useLayoutEffect(() => {
+    if (!isVideo) return;
+    return () => onVideoPlayingChange?.(false);
+  }, [isVideo, index, onVideoPlayingChange]);
 
   useLayoutEffect(() => {
     const el = dialog.current;
@@ -169,7 +174,9 @@ export default function PhotoViewer({ photos, initialIndex, onClose }) {
       <button type="button" onClick={() => onClose(index)} autoFocus>Закрыть <span aria-hidden="true">×</span></button>
     </header>
     {isVideo ? <div ref={stage} className="photo-viewer__stage photo-viewer__stage--video">
-      <video key={photos[index]} src={photos[index]} controls playsInline preload="metadata"/>
+      <video key={photos[index]} src={photos[index]} controls playsInline preload="metadata"
+        onPlay={() => onVideoPlayingChange?.(true)} onPause={() => onVideoPlayingChange?.(false)}
+        onEnded={() => onVideoPlayingChange?.(false)}/>
     </div> : <div ref={stage} className="photo-viewer__stage" onPointerDown={pointerDown} onPointerMove={pointerMove}
       onPointerUp={event => pointerUp(event)} onPointerCancel={event => pointerUp(event, true)}
       onDoubleClick={event => event.preventDefault()}>

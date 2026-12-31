@@ -148,7 +148,7 @@ function FrequentMessages({ phrases }) {
   </table>;
 }
 
-function Scene({ scene, index, go, direction, artChanged }) {
+function Scene({ scene, index, go, direction, artChanged, onVideoPlayingChange }) {
   const isPresent = useIsPresent();
   const scrollable = scene.type === "month" || scene.type === "letter";
   const [revealed, setRevealed] = useState(false);
@@ -350,7 +350,7 @@ function Scene({ scene, index, go, direction, artChanged }) {
         <EditorialText key={String(revealed)} text={text} type={scene.type} month={scene.month} revealed={revealed}/>
       </>}
       {scene.type === 'quiz' && <MonthQuiz months={months} onNext={() => go(index + 1, 1)}/>}
-      {scene.type === 'month' && <MonthGallery month={scene.month}/>}
+      {scene.type === 'month' && <MonthGallery month={scene.month} onVideoPlayingChange={onVideoPlayingChange}/>}
     </m.div>
     {scene.type === 'month' && <m.aside ref={wordRef} className="month-word" aria-label="Слово месяца" style={{ visibility: isPresent ? "visible" : "hidden" }}
       initial="hidden" animate={wordVisible ? "visible" : "hidden"} exit="exit"
@@ -502,17 +502,18 @@ function App() {
   const current = scenes[page.index];
   const afterMonths = page.index >= scenes.findIndex(scene => scene.type === 'stat');
   const trackIndex = current.type === 'letter' ? 2 : afterMonths ? 1 : 0;
-  const { openingRef, middleRef, finalRef, startMusic } = useSoundtrack(trackIndex);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const { openingRef, middleRef, finalRef, startMusic } = useSoundtrack(trackIndex, videoPlaying);
   const backdropClass = 'scene--' + current.type + (current.type === 'month' ? ' month-' + current.month : '');
   return <LazyMotion features={domAnimation}>
-    <audio ref={openingRef} src={assetPath('audio/its-going-down-now.ogg')} preload="none"/>
-    <audio ref={middleRef} src={assetPath('audio/something-about-you.ogg')} preload="none"/>
-    <audio ref={finalRef} src={assetPath('audio/saline-solution.ogg')} preload="none"/>
+    <audio ref={openingRef} src={assetPath('audio/its-going-down-now.ogg')} preload="none" loop/>
+    <audio ref={middleRef} src={assetPath('audio/something-about-you.ogg')} preload="none" loop/>
+    <audio ref={finalRef} src={assetPath('audio/saline-solution.ogg')} preload="none" loop/>
     <Backdrop palette={current.type + (current.type === "month" ? "-" + current.month : "")} className={backdropClass}/>
     <AmbientParticles month={current.type === "month" ? current.month : null}/>
     <AnimatePresence>{current.type === "month" && <MonthIndicator key="month-indicator" month={current.month} direction={page.direction}/>}</AnimatePresence>
     <AnimatePresence mode="sync" custom={page.direction}>
-    <Scene key={page.index} index={page.index} direction={page.direction} artChanged={page.artChanged !== false} scene={scenes[page.index]} go={go}/>
+    <Scene key={page.index} index={page.index} direction={page.direction} artChanged={page.artChanged !== false} scene={scenes[page.index]} go={go} onVideoPlayingChange={setVideoPlaying}/>
   </AnimatePresence>
     {welcomeOpen && <WelcomeNote startMusic={startMusic} onDismiss={() => setWelcomeOpen(false)}/>}
   </LazyMotion>;

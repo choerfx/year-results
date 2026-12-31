@@ -134,3 +134,5 @@ AmbientParticles рисует фон в canvas с ограничением пл�
 ## GitHub Pages
 
 Vite собирает production с базовым путём /year-results/. Workflow .github/workflows/pages.yml собирает dist и публикует его в GitHub Pages при push в main.
+
+Музыкальные треки зациклены. При воспроизведении видео в полноэкранной галерее музыка ставится на паузу и возобновляется при паузе, завершении или закрытии видео.

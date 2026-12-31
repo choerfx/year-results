@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const fadeDuration = 1800;
 
-export default function useSoundtrack(trackIndex) {
+export default function useSoundtrack(trackIndex, videoPlaying) {
   const openingRef = useRef(null);
   const middleRef = useRef(null);
   const finalRef = useRef(null);
@@ -54,6 +54,13 @@ export default function useSoundtrack(trackIndex) {
     if (!enabled) return;
     const tracks = [openingRef.current, middleRef.current, finalRef.current];
     if (tracks.some(track => !track)) return;
+    if (videoPlaying) {
+      tracks.forEach((track, index) => {
+        track.pause();
+        setLevel(index, index === trackIndex ? 1 : 0);
+      });
+      return;
+    }
     let cancelled = false;
     let frame;
 
@@ -93,7 +100,7 @@ export default function useSoundtrack(trackIndex) {
       cancelled = true;
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [enabled, trackIndex]);
+  }, [enabled, trackIndex, videoPlaying]);
 
   useEffect(() => () => {
     graph.current?.context.close().catch(() => {});
